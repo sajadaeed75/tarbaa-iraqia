@@ -1,0 +1,14 @@
+{
+  "appId": "com.tarabba.iraqia",
+  "appName": "تربع العراقية",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

@@ -1,0 +1,23 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Temporary files
+.aistudio/artifacts/brain/**/.tempmediaStorage/
+scripts/__pycache__/
+public/assets/aistudio/*.zip
+
+# Android build output and local settings
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+
+# Signing keys
+*.jks
+*.keystore

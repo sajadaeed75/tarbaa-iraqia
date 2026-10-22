@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">تربع العراقية</string>
+    <string name="title_activity_main">تربع العراقية</string>
+    <string name="package_name">com.tarabba.iraqia</string>
+    <string name="custom_url_scheme">com.tarabba.iraqia</string>
+</resources>

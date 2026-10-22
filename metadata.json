@@ -1,0 +1,6 @@
+{
+  "name": "تربع عراقي — لعبة المسابقات الجماعية",
+  "description": "لعبة التحديات والمعلومات الجماعية للأصدقاء والعائلات بنكهة وهوية عراقية أصيلة، تدعم اللعب أوفلاين مع بنك أسئلة وفئات متنوعة ونظام سرقة النقاط.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
