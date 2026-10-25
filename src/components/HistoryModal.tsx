@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Trophy, Calendar, Users, Trash2 } from 'lucide-react';
-import { MatchHistoryItem } from '../types/game';
+import { MatchHistoryItem } from '../types/game'
 import { soundManager } from '../utils/audio';
 
 interface HistoryModalProps {
@@ -15,8 +15,8 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
   onClose,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl shadow-black/80 overflow-hidden my-auto max-h-[85vh] flex flex-col animate-in fade-in zoom-in-95 duration-200">
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+      <div className="modal-panel relative w-full max-w-xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl shadow-black/80 overflow-hidden my-auto flex flex-col animate-in fade-in zoom-in-95 duration-200">
         
         {/* Header */}
         <div className="p-4 sm:p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
@@ -63,7 +63,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1 scrollbar-thin scrollbar-thumb-slate-700">
+        <div className="min-h-0 p-4 sm:p-6 overflow-y-auto space-y-3 flex-1 scrollbar-thin scrollbar-thumb-slate-700">
           {history.length === 0 ? (
             <div className="text-center py-12 text-slate-500 space-y-2">
               <Trophy className="w-10 h-10 mx-auto opacity-30" />

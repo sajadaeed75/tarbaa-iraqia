@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_riddle" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#115e59"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bg_riddle)"/>
+  <!-- Glowing Lightbulb & Question Mark Puzzle -->
+  <circle cx="200" cy="85" r="35" fill="#fbbf24" opacity="0.2"/>
+  <path d="M185 130 L215 130 M188 135 L212 135 M192 140 L208 140" stroke="#fde047" stroke-width="3"/>
+  <text x="200" y="112" font-family="Cairo, sans-serif" font-size="65" font-weight="900" fill="#fde047" text-anchor="middle">؟</text>
+  <!-- Puzzle pieces icons -->
+  <rect x="90" y="70" width="25" height="25" rx="4" fill="#14b8a6" opacity="0.7"/>
+  <rect x="285" y="70" width="25" height="25" rx="4" fill="#14b8a6" opacity="0.7"/>
+  <rect x="0" y="175" width="400" height="45" fill="#020617" opacity="0.75"/>
+  <text x="200" y="204" font-family="sans-serif" font-size="16" font-weight="900" fill="#5eead4" text-anchor="middle">الألغـاز والتحديـات والذكـاء</text>
+</svg>

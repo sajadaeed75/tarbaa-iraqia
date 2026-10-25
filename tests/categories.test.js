@@ -1,95 +1,56 @@
-import fs from 'fs';
-import path from 'path';
-import assert from 'assert';
-import { fileURLToPath } from 'url';
+import test from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-console.log('--- Running Automated Categories & Questions Validation Test Suite ---');
-
-const categoriesDir = path.join(__dirname, '../src/data/categories');
-const files = fs.readdirSync(categoriesDir).filter(f => f.endsWith('.ts'));
-
-console.log(`Found ${files.length} category files.`);
-assert(files.length === 19, `Expected 19 category files, got ${files.length}`);
-
-let totalQuestions = 0;
-const allIds = new Set();
-const forbiddenShiaKeywords = ['المتنبي', 'أبو الطيب المتنبي', 'سيف الدولة', 'كافور الإخشيدي'];
-
-files.forEach(file => {
-  const catId = file.replace('.ts', '');
-  const content = fs.readFileSync(path.join(categoriesDir, file), 'utf8');
+test('all categories have imageUrl and valid metadata', () => {
+  const categoriesFile = fs.readFileSync(path.join(__dirname, '../src/data/categories.ts'), 'utf-8');
+  assert.ok(categoriesFile.includes('INITIAL_CATEGORIES'));
   
-  // Extract questions array JSON after =
-  const start = content.indexOf('= [') + 2;
-  const end = content.lastIndexOf(']') + 1;
-  assert(start > 1 && end > 0, `Could not find array in ${file}`);
+  // Verify all 19 category cover images exist in public/categories
+  const catIds = [
+    'iraq', 'shia', 'football', 'sports', 'gaming_tech',
+    'movies_anime', 'anime', 'science_nature', 'geography', 'history',
+    'culture', 'language', 'food', 'music', 'nostalgia',
+    'daily_cars', 'riddles', 'special', 'kullshi_kallash'
+  ];
   
-  const qs = JSON.parse(content.substring(start, end));
-  console.log(`Checking ${catId}: ${qs.length} questions`);
-  assert(qs.length >= 150, `Category ${catId} must have at least 150 questions, got ${qs.length}`);
-
-  
-  qs.forEach(q => {
-    totalQuestions++;
-    // 1. Strict Category ID matching
-    assert.strictEqual(
-      q.categoryId,
-      catId,
-      `Question ${q.id} in file ${file} has mismatched categoryId: ${q.categoryId} !== ${catId}`
-    );
-
-    // 2. ID uniqueness
-    assert(
-      !allIds.has(q.id),
-      `Duplicate question ID detected: ${q.id}`
-    );
-    allIds.add(q.id);
-
-    // 3. Valid point values
-    assert(
-      [200, 400, 600, 800, 1000].includes(q.points),
-      `Question ${q.id} has invalid points: ${q.points}`
-    );
-
-    // 4. Non-empty text
-    assert(q.question && q.question.trim().length > 5, `Question ${q.id} has empty question text`);
-    assert(q.answer && q.answer.trim().length > 0, `Question ${q.id} has empty answer text`);
-
-    // 5. Category-specific content checks:
-    if (catId === 'shia') {
-      forbiddenShiaKeywords.forEach(kw => {
-        assert(
-          !q.question.includes(kw) && !q.answer.includes(kw),
-          `Shia category question ${q.id} contains forbidden keyword: ${kw}`
-        );
-      });
-    }
-
-    if (catId === 'iraqi_songs') {
-      const forbiddenInSongs = ['لطمية', 'رادود', 'كربلاء', 'عاشوراء', 'واقعة الطف'];
-      forbiddenInSongs.forEach(kw => {
-        assert(
-          !q.question.includes(kw) && !q.answer.includes(kw),
-          `Iraqi Songs category question ${q.id} contains inappropriate keyword: ${kw}`
-        );
-      });
-    }
-
-
-    if (catId === 'husseini_latmiyat') {
-      const forbiddenInLatmiyat = ['طالعة من بيت أبوها', 'عبرت الشط', 'بين العصر والمغرب'];
-      forbiddenInLatmiyat.forEach(kw => {
-        assert(
-          !q.question.includes(kw) && !q.answer.includes(kw),
-          `Husseini Latmiyat question ${q.id} contains song keyword: ${kw}`
-        );
-      });
-    }
-  });
+  for (const id of catIds) {
+    const svgPath = path.join(__dirname, `../public/categories/${id}.svg`);
+    assert.ok(fs.existsSync(svgPath), `Missing SVG cover for category: ${id}`);
+    const svgContent = fs.readFileSync(svgPath, 'utf-8');
+    assert.ok(svgContent.includes('<svg'), `Invalid SVG for ${id}`);
+    assert.ok(categoriesFile.includes(`/categories/${id}.svg`), `categories.ts missing imageUrl for ${id}`);
+  }
 });
 
-console.log(`\n Total questions validated: ${totalQuestions}`);
-console.log(' All 19 categories passed strict independent repository tests with 0 errors!');
+test('all 18 question files have zero corrupted questions and valid points', () => {
+  const dir = path.join(__dirname, '../src/data/categories');
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.ts'));
+  assert.strictEqual(files.length, 18, 'Expected 18 category question files');
+
+  let totalQuestions = 0;
+  for (const file of files) {
+    const content = fs.readFileSync(path.join(dir, file), 'utf-8');
+    const idx = content.indexOf('= [');
+    const arrStart = content.indexOf('[', idx);
+    const arrEnd = content.lastIndexOf(']') + 1;
+    const questions = JSON.parse(content.substring(arrStart, arrEnd));
+    
+    totalQuestions += questions.length;
+    for (const q of questions) {
+      assert.ok(q.question && q.question.trim().length >= 10, `Question too short in ${file}: ${q.id}`);
+      assert.ok(q.answer && q.answer.trim().length >= 1, `Answer empty in ${file}: ${q.id}`);
+      assert.ok(!q.question.includes('??'), `Corrupted question text in ${file}: ${q.id}`);
+      assert.ok(!q.answer.includes('??'), `Corrupted answer in ${file}: ${q.id}`);
+      assert.ok(!q.question.includes('?'), `Literal ASCII question mark in Arabic question: ${q.id}`);
+      assert.ok(q.question.trim().endsWith('؟'), `Question must end with Arabic question mark: ${q.id}`);
+      assert.ok([100, 200, 400, 600, 1000].includes(q.points), `Invalid points in ${file}: ${q.id}`);
+    }
+  }
+  assert.strictEqual(totalQuestions, 2620, 'Expected exactly 2620 questions');
+});

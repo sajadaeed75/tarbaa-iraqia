@@ -1,7 +1,18 @@
+export const SOUND_CUES = {
+  click: [{ frequency: 560, duration: 0.075, volume: 0.11 }],
+  select: [{ frequency: 480, duration: 0.09, volume: 0.12 }, { frequency: 640, duration: 0.11, volume: 0.09, delay: 0.035 }],
+  timerTick: [{ frequency: 620, duration: 0.09, volume: 0.1 }],
+  hurry: [{ frequency: 610, duration: 0.12, volume: 0.11 }, { frequency: 760, duration: 0.11, volume: 0.1, delay: 0.09 }],
+  timeout: [{ frequency: 540, duration: 0.18, volume: 0.13 }, { frequency: 430, duration: 0.24, volume: 0.1, delay: 0.11 }],
+  correct: [{ frequency: 523.25, duration: 0.2, volume: 0.12 }, { frequency: 659.25, duration: 0.2, volume: 0.12, delay: 0.12 }, { frequency: 783.99, duration: 0.34, volume: 0.13, delay: 0.25 }],
+  wrong: [{ frequency: 392, duration: 0.18, volume: 0.1 }, { frequency: 329.63, duration: 0.24, volume: 0.09, delay: 0.12 }],
+  steal: [{ frequency: 493.88, duration: 0.16, volume: 0.1 }, { frequency: 587.33, duration: 0.22, volume: 0.1, delay: 0.12 }],
+  double: [{ frequency: 523.25, duration: 0.16, volume: 0.1 }, { frequency: 659.25, duration: 0.2, volume: 0.11, delay: 0.1 }],
+  victory: [{ frequency: 523.25, duration: 0.2, volume: 0.11 }, { frequency: 659.25, duration: 0.2, volume: 0.11, delay: 0.13 }, { frequency: 783.99, duration: 0.24, volume: 0.11, delay: 0.26 }, { frequency: 659.25, duration: 0.34, volume: 0.1, delay: 0.43 }],
+} as const;
+
 /**
- * Sound Manager and Web Audio Synthesizer
- * Provides offline synthesized sound effects, victory jingles, and
- * melodic audio clips for Iraqi Songs & Husseini Latmiyat questions.
+ * Sound Manager and Web Audio Synthesizer for offline game sound effects.
  */
 
 class SoundManager {
@@ -10,6 +21,7 @@ class SoundManager {
   private currentTrackStop: (() => void) | null = null;
   private isTrackPlaying: boolean = false;
   private trackTimer: number | null = null;
+  private activeEffectBus: GainNode | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -46,221 +58,144 @@ class SoundManager {
     if (this.enabled) {
       this.playClick();
     } else {
+      this.stopEffects();
       this.stopMelody();
     }
     return this.enabled;
   }
 
+  public stopEffects() {
+    if (!this.activeEffectBus) return;
+    const bus = this.activeEffectBus;
+    this.activeEffectBus = null;
+    try {
+      const now = this.ctx?.currentTime ?? 0;
+      bus.gain.cancelScheduledValues(now);
+      bus.gain.setValueAtTime(bus.gain.value, now);
+      bus.gain.linearRampToValueAtTime(0.0001, now + 0.015);
+      window.setTimeout(() => {
+        try { bus.disconnect(); } catch {}
+      }, 30);
+    } catch (error) {
+      console.warn('Unable to stop active sound effects.', error);
+    }
+  }
+
   // --- UI Sound Effects ---
 
-  public playClick() {
+  private playCue(cue: readonly { frequency: number; duration: number; volume: number; delay?: number }[]) {
     if (!this.enabled) return;
+    const ctx = this.initCtx();
+    if (!ctx) return;
+
     try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(500, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.05);
-      gain.gain.setValueAtTime(0.15, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.05);
-    } catch {
-      // ignore
+      const now = ctx.currentTime;
+      if (this.activeEffectBus) {
+        const previousBus = this.activeEffectBus;
+        try {
+          previousBus.gain.cancelScheduledValues(now);
+          previousBus.gain.setValueAtTime(previousBus.gain.value, now);
+          previousBus.gain.linearRampToValueAtTime(0.0001, now + 0.015);
+          window.setTimeout(() => {
+            try { previousBus.disconnect(); } catch {}
+          }, 30);
+        } catch (error) {
+          console.warn('Unable to fade the previous sound effect.', error);
+        }
+      }
+
+      const bus = ctx.createGain();
+      bus.gain.setValueAtTime(0.62, now);
+      bus.connect(ctx.destination);
+      this.activeEffectBus = bus;
+
+      for (const note of cue) {
+        const startAt = now + (note.delay ?? 0);
+        const stopAt = startAt + note.duration;
+        const tone = ctx.createOscillator();
+        const toneGain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        tone.type = 'sine';
+        tone.frequency.setValueAtTime(note.frequency, startAt);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, startAt);
+        filter.Q.setValueAtTime(0.55, startAt);
+        toneGain.gain.setValueAtTime(0.0001, startAt);
+        toneGain.gain.linearRampToValueAtTime(note.volume, startAt + Math.min(0.025, note.duration * 0.2));
+        toneGain.gain.exponentialRampToValueAtTime(0.0001, stopAt);
+        tone.connect(toneGain);
+        toneGain.connect(filter);
+        filter.connect(bus);
+        tone.start(startAt);
+        tone.stop(stopAt + 0.01);
+        tone.onended = () => {
+          try {
+            tone.disconnect();
+            toneGain.disconnect();
+            filter.disconnect();
+          } catch (error) {
+            console.warn('Unable to release a sound effect node.', error);
+          }
+        };
+      }
+
+      const lastNote = cue.reduce((end, note) => Math.max(end, (note.delay ?? 0) + note.duration), 0);
+      window.setTimeout(() => {
+        if (this.activeEffectBus !== bus) return;
+        try {
+          bus.disconnect();
+        } catch (error) {
+          console.warn('Unable to release the sound effect bus.', error);
+        }
+        this.activeEffectBus = null;
+      }, (lastNote + 0.1) * 1000);
+    } catch (error) {
+      console.warn('Unable to play the requested sound effect.', error);
+      this.stopEffects();
     }
+  }
+
+  public playClick() {
+    this.playCue(SOUND_CUES.click);
   }
 
   public playSelect() {
-    if (!this.enabled) return;
-    try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(440, ctx.currentTime);
-      osc.frequency.setValueAtTime(660, ctx.currentTime + 0.06);
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.14);
-    } catch {
-      // ignore
-    }
+    this.playCue(SOUND_CUES.select);
   }
 
   public playTimerTick() {
-    if (!this.enabled) return;
-    try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(800, ctx.currentTime);
-      gain.gain.setValueAtTime(0.06, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.03);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.03);
-    } catch {
-      // ignore
-    }
+    this.playCue(SOUND_CUES.timerTick);
   }
 
   public playHurry() {
-    if (!this.enabled) return;
-    try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(950, ctx.currentTime);
-      osc.frequency.setValueAtTime(1150, ctx.currentTime + 0.04);
-      gain.gain.setValueAtTime(0.1, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.08);
-    } catch {
-      // ignore
-    }
+    this.playCue(SOUND_CUES.hurry);
+  }
+
+  public playTimeout() {
+    this.playCue(SOUND_CUES.timeout);
   }
 
   public playCorrect() {
-    if (!this.enabled) return;
-    try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
-        gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.25);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.08);
-        osc.stop(ctx.currentTime + idx * 0.08 + 0.25);
-      });
-    } catch {
-      // ignore
-    }
+    this.playCue(SOUND_CUES.correct);
   }
 
   public playWrong() {
-    if (!this.enabled) return;
-    try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const notes = [280, 220, 180];
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.1);
-        gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.1);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.1 + 0.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.1);
-        osc.stop(ctx.currentTime + idx * 0.1 + 0.2);
-      });
-    } catch {
-      // ignore
-    }
+    this.playCue(SOUND_CUES.wrong);
   }
 
   public playSteal() {
-    if (!this.enabled) return;
-    try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const freqs = [350, 520, 700, 950];
-      freqs.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.07);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime + idx * 0.07);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.07 + 0.2);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.07);
-        osc.stop(ctx.currentTime + idx * 0.07 + 0.2);
-      });
-    } catch {
-      // ignore
-    }
+    this.playCue(SOUND_CUES.steal);
   }
 
   public playDouble() {
-    if (!this.enabled) return;
-    try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const freqs = [400, 600, 800, 1200];
-      freqs.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.06);
-        gain.gain.setValueAtTime(0.1, ctx.currentTime + idx * 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.06 + 0.18);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.06);
-        osc.stop(ctx.currentTime + idx * 0.06 + 0.18);
-      });
-    } catch {
-      // ignore
-    }
+    this.playCue(SOUND_CUES.double);
   }
 
   public playVictory() {
-    if (!this.enabled) return;
-    try {
-      const ctx = this.initCtx();
-      if (!ctx) return;
-      const melody = [
-        { f: 523.25, d: 0.15 },
-        { f: 659.25, d: 0.15 },
-        { f: 783.99, d: 0.15 },
-        { f: 1046.5, d: 0.35 },
-        { f: 783.99, d: 0.12 },
-        { f: 1046.5, d: 0.6 },
-      ];
-      let t = ctx.currentTime;
-      melody.forEach(note => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(note.f, t);
-        gain.gain.setValueAtTime(0.22, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + note.d);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + note.d);
-        t += note.d * 0.85;
-      });
-    } catch {
-      // ignore
-    }
+    this.playCue(SOUND_CUES.victory);
   }
 
-  // --- Melodic Audio Clip Synthesizer for Songs & Latmiyat (Up to 60 seconds) ---
+  // Synthetic melody helper; this does not play original song or latmiya recordings.
 
   public isPlayingMelody(): boolean {
     return this.isTrackPlaying;
@@ -283,7 +218,8 @@ class SoundManager {
   }
 
   /**
-   * Synthesizes and plays an authentic melodic audio clip for songs or latmiyat
+   * Synthesizes a demonstration melody for songs or latmiyat question types.
+   * This generated sound is not an original recording and must not be presented as one.
    * @param type 'song' | 'latmiya'
    * @param snippetSeed number or string used to generate unique distinct melodies
    * @param onTimeUpdate callback for current elapsed seconds
@@ -474,6 +410,157 @@ class SoundManager {
 export const soundManager = new SoundManager();
 export const audio = soundManager;
 
+let youtubeApiPromise: Promise<void> | null = null;
+
+export interface SoundCloudWidget {
+  bind(eventName: string, listener: (event?: { currentPosition?: number }) => void): void;
+  unbind(eventName: string): void;
+  play(): void;
+  pause(): void;
+  seekTo(position: number): void;
+}
+
+interface SoundCloudWidgetApi {
+  Widget(iframe: HTMLIFrameElement): SoundCloudWidget;
+  Events: {
+    READY: string;
+    PLAY: string;
+    PAUSE: string;
+    PLAY_PROGRESS: string;
+    FINISH: string;
+    ERROR: string;
+  };
+}
+
+declare global {
+  interface Window {
+    SC?: SoundCloudWidgetApi;
+  }
+}
+
+let soundCloudApiPromise: Promise<void> | null = null;
+
+export const loadSoundCloudWidgetApi = (): Promise<void> => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.reject(new Error('SoundCloud playback requires a browser environment.'));
+  }
+  if (window.SC?.Widget) return Promise.resolve();
+  if (soundCloudApiPromise) return soundCloudApiPromise;
+
+  soundCloudApiPromise = new Promise<void>((resolve, reject) => {
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src="https://w.soundcloud.com/player/api.js"]'
+    );
+    const script = existingScript ?? document.createElement('script');
+    let settled = false;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      script.removeEventListener('load', onLoad);
+      script.removeEventListener('error', onError);
+      if (error) reject(error);
+      else if (window.SC?.Widget) resolve();
+      else reject(new Error('SoundCloud widget API loaded without a player.'));
+    };
+    const timeout = window.setTimeout(() => {
+      finish(new Error('Timed out loading the SoundCloud widget API.'));
+    }, 15000);
+    const onLoad = () => finish();
+    const onError = () => finish(new Error('Unable to load the SoundCloud widget API.'));
+
+    script.addEventListener('load', onLoad, { once: true });
+    script.addEventListener('error', onError, { once: true });
+    if (!existingScript) {
+      script.src = 'https://w.soundcloud.com/player/api.js';
+      script.async = true;
+      document.head.appendChild(script);
+    }
+  }).catch(error => {
+    soundCloudApiPromise = null;
+    throw error;
+  });
+
+  return soundCloudApiPromise;
+};
+
+export const getSoundCloudEmbedUrl = (trackUrl?: string | null): string | null => {
+  if (!trackUrl) return null;
+  try {
+    const parsedUrl = new URL(trackUrl);
+    if (parsedUrl.protocol !== 'https:' || parsedUrl.hostname !== 'soundcloud.com') return null;
+    if (parsedUrl.pathname.split('/').filter(Boolean).length !== 2) return null;
+
+    const embedUrl = new URL('https://w.soundcloud.com/player/');
+    embedUrl.searchParams.set('url', parsedUrl.href);
+    embedUrl.searchParams.set('auto_play', 'false');
+    embedUrl.searchParams.set('hide_related', 'true');
+    embedUrl.searchParams.set('show_comments', 'false');
+    embedUrl.searchParams.set('show_user', 'false');
+    embedUrl.searchParams.set('show_teaser', 'false');
+    embedUrl.searchParams.set('show_artwork', 'false');
+    embedUrl.searchParams.set('sharing', 'false');
+    embedUrl.searchParams.set('download', 'false');
+    embedUrl.searchParams.set('visual', 'false');
+    return embedUrl.href;
+  } catch {
+    return null;
+  }
+};
+
+export const loadYouTubeIframeApi = (): Promise<void> => {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return Promise.reject(new Error('YouTube playback requires a browser environment.'));
+  }
+  if (window.YT?.Player) return Promise.resolve();
+  if (youtubeApiPromise) return youtubeApiPromise;
+
+  youtubeApiPromise = new Promise<void>((resolve, reject) => {
+    let settled = false;
+    const timeout = window.setTimeout(() => {
+      finish(new Error('Timed out loading the YouTube player API.'));
+    }, 15000);
+    const previousReady = window.onYouTubeIframeAPIReady;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      if (error) reject(error);
+      else resolve();
+    };
+
+    window.onYouTubeIframeAPIReady = () => {
+      try {
+        previousReady?.();
+      } finally {
+        if (window.YT?.Player) finish();
+        else finish(new Error('YouTube player API initialized without a player.'));
+      }
+    };
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src="https://www.youtube.com/iframe_api"]'
+    );
+    if (existingScript) {
+      existingScript.addEventListener('error', () => {
+        finish(new Error('Unable to load the YouTube player API.'));
+      }, { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.async = true;
+    script.onerror = () => finish(new Error('Unable to load the YouTube player API.'));
+    document.head.appendChild(script);
+  }).catch(error => {
+    youtubeApiPromise = null;
+    throw error;
+  });
+
+  return youtubeApiPromise;
+};
+
 /**
  * Validates a YouTube Video ID format (11 characters alphanumeric and underscores/hyphens, excluding placeholders)
  */
@@ -481,6 +568,29 @@ export const isValidYoutubeId = (id?: string | null): boolean => {
   if (!id || typeof id !== 'string') return false;
   const trimmed = id.trim();
   return /^[a-zA-Z0-9_-]{11}$/.test(trimmed) && !trimmed.startsWith('yt_');
+};
+
+export const getYouTubePlaybackErrorMessage = (code?: number): string => {
+  switch (code) {
+    case 2:
+      return 'معرّف المقطع أو إعدادات تشغيله غير صالحة.';
+    case 5:
+      return 'تعذّر على مشغل HTML5 تشغيل هذا المقطع. قد يكون السبب صيغة البث أو قيود المتصفح أو Android WebView.';
+    case 100:
+      return 'المقطع محذوف أو خاص أو غير متاح.';
+    case 101:
+    case 150:
+      return 'مالك المقطع لا يسمح بتضمينه داخل اللعبة.';
+    case 153:
+      return 'رفض YouTube التشغيل لعدم توفر بيانات تعريف أو إحالة صالحة للطلب.';
+    default:
+      return 'تعذّر تشغيل المقطع من YouTube. تحقق من الاتصال أو اختر ملفاً صوتياً من جهازك.';
+  }
+};
+
+export const isPlayableAudioContentType = (contentType?: string | null): boolean => {
+  const normalized = contentType?.split(';', 1)[0].trim().toLowerCase();
+  return Boolean(normalized && (normalized.startsWith('audio/') || normalized === 'application/octet-stream'));
 };
 
 /**

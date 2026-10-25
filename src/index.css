@@ -1,8 +1,363 @@
 @import "tailwindcss";
 
-@layer base {
-  html, body {
-    font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    direction: rtl;
+/* ============================================================
+   App Safe Area & Screen Layouts
+   ============================================================ */
+.app-screen {
+  min-height: 100dvh;
+}
+
+.app-safe-area {
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+}
+
+.home-screen {
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.setup-screen {
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+}
+
+.winner-screen {
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+@media (min-width: 640px) {
+  .home-screen,
+  .setup-screen,
+  .winner-screen {
+    padding-top: max(1.5rem, env(safe-area-inset-top));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+  }
+}
+
+.modal-backdrop {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+  overscroll-behavior: contain;
+}
+
+.modal-panel {
+  min-height: 0;
+  max-height: calc(100vh - max(0.5rem, env(safe-area-inset-top)) - max(0.5rem, env(safe-area-inset-bottom)));
+  max-height: calc(100svh - max(0.5rem, env(safe-area-inset-top)) - max(0.5rem, env(safe-area-inset-bottom)));
+  max-height: calc(100dvh - max(0.5rem, env(safe-area-inset-top)) - max(0.5rem, env(safe-area-inset-bottom)));
+}
+
+/* ============================================================
+   Game Screen: Base, Header & Scoreboard
+   ============================================================ */
+.game-screen {
+  min-height: 100dvh;
+}
+
+.game-rotation-advisory {
+  display: flex;
+}
+
+.game-header,
+.game-score-strip {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+.game-score-inner {
+  flex-flow: column wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.game-score-chip {
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.game-double-toggle {
+  padding: 0.25rem 0.75rem;
+}
+
+.game-turn-controls,
+.game-score-team-list {
+  width: 100%;
+}
+
+.game-turn-controls {
+  justify-content: space-between;
+}
+
+.game-turn-status {
+  display: flex;
+}
+
+.game-score-team-list {
+  gap: 0.5rem;
+}
+
+.game-board-main {
+  padding: 0.5rem;
+}
+
+.game-board-scroll {
+  flex-direction: column;
+  flex: 1;
+  display: flex;
+}
+
+/* Base Portrait grid: 2 columns on phones */
+.game-category-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 0.5rem;
+  display: grid;
+}
+
+.game-category-column {
+  grid-template-rows: minmax(5rem, auto) repeat(5, minmax(3.5rem, auto));
+  gap: 0.5rem;
+  min-width: 0;
+  display: grid;
+}
+
+.game-category-header {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  min-height: 5rem;
+  padding: 0.625rem;
+}
+
+.game-category-header-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-bottom: 0.25rem;
+  display: flex;
+}
+
+.game-category-name {
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.game-question-cell {
+  min-width: 0;
+  min-height: 3.5rem;
+  font-size: clamp(1rem, 3.2vw, 1.5rem);
+}
+
+.game-question-label {
+  font-size: 0.68rem;
+}
+
+@media (max-width: 639px) {
+  .game-header-inner {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+  .game-header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .game-board-main {
+    padding: 1.25rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 899px) and (orientation: portrait) {
+  .game-category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .game-score-inner {
+    flex-direction: row;
+  }
+  .game-turn-controls,
+  .game-score-team-list {
+    width: auto;
+  }
+}
+
+/* ============================================================
+   Wide Screens & Desktops (Width >= 900px):
+   Always 6 columns side-by-side horizontally!
+   ============================================================ */
+@media (min-width: 900px) {
+  .game-rotation-advisory {
+    display: none !important;
+  }
+  .game-category-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.65rem;
+    align-content: start;
+  }
+  .game-category-column {
+    grid-template-rows: minmax(4.5rem, auto) repeat(5, minmax(3.75rem, auto));
+    gap: 0.5rem;
+  }
+  .game-category-header {
+    min-height: 4.5rem;
+    padding: 0.5rem;
+  }
+  .game-category-name {
+    font-size: 0.8rem;
+  }
+}
+
+/* ============================================================
+   LANDSCAPE MODE (Mobile, Tablets & Foldables):
+   Engineered for authentic horizontal Jeopardy board layout
+   filling 100dvh without vertical stretching or overlap!
+   ============================================================ */
+@media (orientation: landscape) and (min-width: 480px) {
+  .game-screen {
+    height: 100dvh;
+    min-height: 0;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .game-header {
+    padding-top: max(0.25rem, env(safe-area-inset-top));
+    padding-bottom: 0.25rem;
+  }
+
+  .game-header-inner {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    max-width: none;
+  }
+
+  .game-header-actions {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+
+  .game-rotation-advisory {
+    display: none !important;
+  }
+
+  .game-score-strip {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+
+  .game-score-inner {
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+
+  .game-score-chip {
+    gap: 0.25rem;
+    padding: 0.15rem 0.35rem;
+  }
+
+  .game-double-toggle {
+    padding: 0.15rem 0.45rem;
+  }
+
+  .game-turn-controls,
+  .game-score-team-list {
+    width: auto;
+  }
+
+  .game-turn-controls {
+    justify-content: flex-end;
+  }
+
+  .game-board-main {
+    min-height: 0;
+    flex: 1;
+    height: 100%;
+    max-width: none !important;
+    padding-top: 0.35rem;
+    padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    overflow: hidden;
+  }
+
+  .game-board-scroll {
+    height: 100%;
+    min-height: 0;
+    padding-bottom: 0;
+    overflow: visible;
+  }
+
+  .game-category-grid {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-content: stretch;
+    gap: clamp(0.2rem, 0.6vw, 0.55rem);
+    height: 100%;
+  }
+
+  .game-category-column {
+    grid-template-rows: minmax(2.2rem, auto) repeat(5, minmax(0, 1fr)) !important;
+    gap: clamp(2px, 0.45vh, 5px);
+    height: 100%;
+    min-height: 0;
+  }
+
+  .game-category-header {
+    border-radius: 0.75rem;
+    min-height: 0;
+    padding: 0.25rem;
+  }
+
+  .game-category-header-icon,
+  .game-category-audio-badge {
+    display: none !important;
+  }
+
+  .game-category-name {
+    font-size: clamp(0.7rem, 1.4vw, 0.82rem);
+    line-height: 1.2;
+  }
+
+  .game-question-cell {
+    border-radius: 0.75rem;
+    height: auto;
+    min-height: 0;
+    font-size: clamp(0.82rem, 2.35vh, 1.25rem);
+  }
+
+  .game-question-label {
+    font-size: clamp(0.55rem, 1.45vh, 0.7rem);
+  }
+
+  .game-score-team-list {
+    gap: 0.25rem;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 480px) and (max-width: 639px) {
+  .game-header-inner {
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+  }
+  .game-header-actions {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  .game-turn-status,
+  .game-finish-label {
+    display: none;
+  }
+  .game-category-name {
+    line-height: 1.15;
   }
 }

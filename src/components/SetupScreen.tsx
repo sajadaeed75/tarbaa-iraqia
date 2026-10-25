@@ -12,12 +12,19 @@ import {
   RotateCcw,
   Volume2,
   VolumeX,
+  LockKeyhole,
+  Globe2,
+  UsersRound,
 } from 'lucide-react';
-import { Category, MatchSettings, Team } from '../types/game';
+import { Category, MatchSettings, Team } from '../types/game'
 import { soundManager } from '../utils/audio';
+import { TutorialNotice } from './TutorialNotice';
 
 interface SetupScreenProps {
   categories: Category[];
+  categorySyncStatus: 'local' | 'loading' | 'synced' | 'offline' | 'error';
+  showCategoryGuide: boolean;
+  onDismissCategoryGuide: () => void;
   onBack: () => void;
   onStartMatch: (teams: Team[], settings: MatchSettings) => void;
 }
@@ -46,6 +53,9 @@ const COLOR_PRESETS = [
 
 export const SetupScreen: React.FC<SetupScreenProps> = ({
   categories,
+  categorySyncStatus,
+  showCategoryGuide,
+  onDismissCategoryGuide,
   onBack,
   onStartMatch,
 }) => {
@@ -106,15 +116,51 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   const [allowStealing, setAllowStealing] = useState<boolean>(true);
   const [allowDouble, setAllowDouble] = useState<boolean>(true);
 
-  // Selected 6 categories - include 'shia', 'iraqi_songs', and 'husseini_latmiyat' by default alongside 'iraq', 'football', 'special'
+  // Select six available categories by default.
   const [selectedCatIds, setSelectedCatIds] = useState<string[]>([
     'iraq',
     'shia',
     'football',
-    'iraqi_songs',
-    'husseini_latmiyat',
+    'geography',
+    'history',
     'special',
   ]);
+  const [activeCategoryGroup, setActiveCategoryGroup] = useState<'general' | 'community' | 'private'>('general');
+
+  const categoryGroups = [
+    {
+      id: 'general' as const,
+      title: 'الفئات العامة',
+      icon: Globe2,
+      categories: categories.filter(category => !category.accessType || category.accessType === 'general'),
+    },
+    {
+      id: 'private' as const,
+      title: 'الفئات الخاصة',
+      icon: Sparkles,
+      categories: categories.filter(category => category.accessType === 'private'),
+    },
+    {
+      id: 'community' as const,
+      title: 'فئات المجتمع',
+      icon: UsersRound,
+      categories: categories.filter(category => category.accessType === 'community'),
+    },
+  ];
+  const selectableCategoryIds = new Set(categories.filter(category => !category.isLocked).map(category => category.id));
+  const validSelectedCatIds = [...new Set(selectedCatIds)]
+    .filter(id => selectableCategoryIds.has(id))
+    .slice(0, 6);
+  const canStartMatch = validSelectedCatIds.length === 6;
+
+  React.useEffect(() => {
+    setSelectedCatIds(current => {
+      const validIds = [...new Set(current)]
+        .filter(id => selectableCategoryIds.has(id))
+        .slice(0, 6);
+      return validIds.length === current.length ? current : validIds;
+    });
+  }, [categories]);
 
   const handleUpdateTeamName = (index: number, name: string) => {
     const updated = [...teams];
@@ -134,33 +180,29 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
   const toggleCategory = (id: string) => {
     soundManager.playClick();
-    if (selectedCatIds.includes(id)) {
-      if (selectedCatIds.length <= 1) return;
-      setSelectedCatIds(prev => prev.filter(c => c !== id));
-    } else {
-      if (selectedCatIds.length >= 6) {
-        // replace last
-        setSelectedCatIds(prev => [...prev.slice(0, 5), id]);
-      } else {
-        setSelectedCatIds(prev => [...prev, id]);
-      }
-    }
+    if (!selectableCategoryIds.has(id)) return;
+    setSelectedCatIds(previous => {
+      const selected = [...new Set(previous)];
+      if (selected.includes(id)) return selected.filter(categoryId => categoryId !== id);
+      if (selected.length >= 6) return [...selected.slice(0, 5), id];
+      return [...selected, id];
+    });
   };
 
   const applyCategoryPreset = (ids: string[]) => {
     soundManager.playSelect();
-    setSelectedCatIds(ids.slice(0, 6));
+    setSelectedCatIds([...new Set(ids)].filter(id => selectableCategoryIds.has(id)).slice(0, 6));
   };
 
   const handleStart = () => {
-    if (selectedCatIds.length !== 6) {
-      alert(`يرجى اختيار 6 فئات تماماً للمسابقة (المختار حالياً: ${selectedCatIds.length} من 6)`);
+    if (!canStartMatch) {
+      alert(`يرجى اختيار 6 فئات متاحة ومختلفة تماماً (المختار حالياً: ${validSelectedCatIds.length} من 6)`);
       return;
     }
     soundManager.playSelect();
     const activeTeams = teams.slice(0, teamCount);
     onStartMatch(activeTeams, {
-      selectedCategoryIds: selectedCatIds,
+      selectedCategoryIds: validSelectedCatIds,
       questionDurationSeconds: questionDuration,
       allowStealing,
       allowDoubleOrLoss: allowDouble,
@@ -168,7 +210,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-3 sm:p-6 overflow-y-auto select-none">
+    <div className="app-screen setup-screen bg-slate-950 text-slate-100 overflow-y-auto select-none">
       <div className="max-w-4xl mx-auto space-y-6 pb-12">
         
         {/* Header */}
@@ -361,6 +403,13 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
 
         {/* Section 3: Categories Selection (6 Categories for the match) */}
         <div className="p-4 sm:p-6 rounded-3xl bg-slate-900/80 border border-slate-800 space-y-4">
+          {showCategoryGuide && (
+            <TutorialNotice
+              title="اختيار الفئات"
+              message="اختر ست فئات للمباراة. فئة «كلشي وكلاشي» تسحب أسئلة عشوائية من الفئات الأصلية الثماني عشرة، ولا تنسخ بنك الأسئلة."
+              onDismiss={onDismissCategoryGuide}
+            />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-amber-400" />
@@ -369,21 +418,42 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
               </h3>
             </div>
             <span className="text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full">
-              المختار: {selectedCatIds.length} من 6
+              المختار: {validSelectedCatIds.length} من 6
             </span>
           </div>
+          {validSelectedCatIds.length === 6 && (
+            <p className="text-[11px] font-bold text-slate-400">
+              لاختيار فئة بديلة، اضغط عليها وسيُستبدل آخر اختيار.
+            </p>
+          )}
+
+          {categorySyncStatus !== 'synced' && (
+            <p
+              role={categorySyncStatus === 'error' ? 'alert' : 'status'}
+              className={`rounded-xl border px-3 py-2 text-xs font-bold ${
+                categorySyncStatus === 'error'
+                  ? 'border-rose-500/30 bg-rose-950/30 text-rose-200'
+                  : 'border-slate-700 bg-slate-950/70 text-slate-300'
+              }`}
+            >
+              {categorySyncStatus === 'local' && 'تعمل الفئات المحلية؛ المزامنة عبر الإنترنت غير مُعدّة حالياً.'}
+              {categorySyncStatus === 'loading' && 'جارٍ تحديث فئات المجتمع والفئات الخاصة من Firebase…'}
+              {categorySyncStatus === 'offline' && 'لا يوجد اتصال بالإنترنت؛ تظهر الفئات المحفوظة محلياً وقد لا تشمل آخر التحديثات.'}
+              {categorySyncStatus === 'error' && 'تعذّر تحديث الفئات من Firebase؛ يمكنك المتابعة بالفئات المتاحة محلياً.'}
+            </p>
+          )}
 
           {/* Quick Presets */}
           <div className="flex flex-wrap items-center gap-2 pb-2">
             <span className="text-xs text-slate-400 font-bold">تشكيلات سريعة:</span>
             <button
-              onClick={() => applyCategoryPreset(['iraq', 'shia', 'football', 'iraqi_songs', 'husseini_latmiyat', 'special'])}
+              onClick={() => applyCategoryPreset(['iraq', 'shia', 'football', 'geography', 'history', 'special'])}
               className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg border border-slate-700 font-bold transition"
             >
               العراق، الشيعة، الأغاني، والقصائد 🌟
             </button>
             <button
-              onClick={() => applyCategoryPreset(['football', 'sports', 'gaming_tech', 'movies_anime', 'daily_cars', 'special'])}
+              onClick={() => applyCategoryPreset(['football', 'sports', 'gaming_tech', 'movies_anime', 'anime', 'daily_cars'])}
               className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg border border-slate-700 font-bold transition"
             >
               كورة، ألعاب، وسوالف شباب ⚽
@@ -396,43 +466,136 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({
             </button>
           </div>
 
-          {/* Category Chips Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-            {categories.map(cat => {
-              const isSelected = selectedCatIds.includes(cat.id);
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist" aria-label="أقسام الفئات">
+            {categoryGroups.map(group => {
+              const GroupIcon = group.icon;
+              const isActive = activeCategoryGroup === group.id;
               return (
                 <button
-                  key={cat.id}
-                  onClick={() => toggleCategory(cat.id)}
-                  className={`p-3 rounded-2xl border text-right transition flex flex-col justify-between gap-2 active:scale-95 cursor-pointer ${
-                    isSelected
-                      ? `bg-gradient-to-br ${cat.gradient} border-amber-300/60 shadow-lg shadow-black/40 text-white font-black`
-                      : 'bg-slate-950 border-slate-800/80 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                  key={group.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`category-panel-${group.id}`}
+                  onClick={() => {
+                    soundManager.playClick();
+                    setActiveCategoryGroup(group.id);
+                  }}
+                  className={`flex items-center justify-between gap-2 rounded-2xl border px-3 py-3 text-right transition ${
+                    isActive
+                      ? 'border-amber-400/60 bg-amber-500/10 text-amber-200'
+                      : 'border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700'
                   }`}
                 >
-                  <div className="flex items-center justify-between w-full">
-                    <span className="text-xs font-black line-clamp-1">{cat.name}</span>
-                    <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${isSelected ? 'bg-amber-400 border-amber-300 text-slate-950' : 'border-slate-700'}`}>
-                      {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                    </div>
-                  </div>
-                  <p className="text-[10px] text-slate-300/80 line-clamp-2 leading-tight">
-                    {cat.description}
-                  </p>
+                  <span className="flex min-w-0 items-center gap-2 text-xs font-black sm:text-sm">
+                    <GroupIcon className="h-4 w-4 shrink-0" />
+                    <span>{group.title}</span>
+                  </span>
+                  <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-slate-200">
+                    {group.categories.length}
+                  </span>
                 </button>
               );
             })}
           </div>
+
+          {categoryGroups.map(group => {
+            if (group.id !== activeCategoryGroup) return null;
+            return (
+              <section
+                key={group.id}
+                id={`category-panel-${group.id}`}
+                role="tabpanel"
+                aria-label={group.title}
+                className="space-y-3"
+              >
+                {group.categories.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 px-4 py-8 text-center">
+                    <p className="text-sm font-black text-slate-200">
+                      {group.id === 'community'
+                        ? 'لا توجد فئات مجتمع متاحة حالياً.'
+                        : group.id === 'private'
+                          ? 'لا توجد فئات خاصة متاحة حالياً.'
+                          : 'لا توجد فئات عامة متاحة حالياً.'}
+                    </p>
+                    {group.id === 'community' && categorySyncStatus !== 'synced' && (
+                      <p className="mt-2 text-xs text-slate-400">تحقق من الاتصال لتحديث قائمة فئات المجتمع.</p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+                    {group.categories.map(cat => {
+                      const isSelected = validSelectedCatIds.includes(cat.id);
+                      const GroupIcon = group.icon;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => toggleCategory(cat.id)}
+                          disabled={cat.isLocked}
+                          aria-pressed={isSelected}
+                          className={`p-2.5 sm:p-3 rounded-2xl border text-right transition flex flex-col justify-between gap-2 active:scale-95 overflow-hidden group ${
+                            isSelected
+                              ? `bg-gradient-to-br ${cat.gradient} border-amber-300/80 shadow-lg shadow-black/40 text-white font-black ring-1 ring-amber-300/40`
+                              : cat.isLocked
+                                ? 'bg-slate-950/60 border-slate-800/80 text-slate-500 cursor-not-allowed'
+                                : 'bg-slate-950 border-slate-800/80 text-slate-400 hover:border-slate-700 hover:text-slate-200 cursor-pointer'
+                          }`}
+                        >
+                          {cat.imageUrl && (
+                            <div className="relative w-full h-20 -mt-1 -mx-0.5 rounded-xl overflow-hidden bg-slate-900 border border-slate-800/60 shadow-inner">
+                              <img
+                                src={cat.imageUrl}
+                                alt={cat.name}
+                                loading="lazy"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
+                            </div>
+                          )}
+                          {(cat.attachments ?? []).filter(media => !media.contentType.startsWith('image/')).map(media => (
+                            <div key={media.path} className="w-full" onClick={event => event.stopPropagation()}>
+                              {media.contentType.startsWith('video/') ? (
+                                <video src={media.url} controls preload="metadata" className="max-h-28 w-full rounded-lg" />
+                              ) : (
+                                <audio src={media.url} controls preload="metadata" className="w-full" />
+                              )}
+                            </div>
+                          ))}
+                          <div className="flex items-center justify-between w-full">
+                            <span className="min-w-0 text-xs font-black leading-tight break-words">{cat.name}</span>
+                            <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${isSelected ? 'bg-amber-400 border-amber-300 text-slate-950' : 'border-slate-700'}`}>
+                              {cat.isLocked ? <LockKeyhole className="w-3 h-3" /> : isSelected ? <Check className="w-3 h-3 stroke-[3]" /> : <GroupIcon className="w-3 h-3" />}
+                            </div>
+                          </div>
+                          <p className="text-[10px] text-slate-300/80 leading-tight line-clamp-2">{cat.description}</p>
+                          <span className="text-[10px] font-bold text-amber-300">
+                            {cat.accessType === 'private' ? (cat.isLocked ? 'خاص — يتطلب صلاحية' : 'فئة خاصة') : cat.accessType === 'community' ? 'فئة مجتمع' : 'فئة عامة'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
 
         {/* Start Button */}
         <div className="pt-2">
           <button
             onClick={handleStart}
-            className="w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-black text-lg sm:text-xl shadow-xl shadow-amber-950/60 border border-amber-300/60 active:scale-[0.98] transition cursor-pointer"
+            disabled={!canStartMatch}
+            className={`w-full flex items-center justify-center gap-3 px-6 py-4 rounded-2xl border font-black text-lg sm:text-xl transition ${
+              canStartMatch
+                ? 'bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 shadow-xl shadow-amber-950/60 border-amber-300/60 active:scale-[0.98] cursor-pointer'
+                : 'bg-slate-800 text-slate-500 border-slate-700 cursor-not-allowed'
+            }`}
           >
             <Play className="w-6 h-6 fill-slate-950" />
-            <span>ابدأ المسابقة الآن!</span>
+            <span>{canStartMatch ? 'ابدأ المسابقة الآن!' : `اختر ${6 - validSelectedCatIds.length} فئات أخرى للمتابعة`}</span>
           </button>
         </div>
       </div>

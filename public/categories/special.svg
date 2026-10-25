@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_spec" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="50%" stop-color="#312e81"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bg_spec)"/>
+  <!-- Gift box / Special badge with stars -->
+  <polygon points="200,45 212,75 245,75 218,95 228,125 200,105 172,125 182,95 155,75 188,75" fill="#fbbf24"/>
+  <circle cx="130" cy="80" r="4" fill="#a5b4fc"/>
+  <circle cx="270" cy="80" r="4" fill="#a5b4fc"/>
+  <circle cx="150" cy="120" r="5" fill="#a5b4fc"/>
+  <circle cx="250" cy="120" r="5" fill="#a5b4fc"/>
+  <rect x="0" y="175" width="400" height="45" fill="#020617" opacity="0.75"/>
+  <text x="200" y="204" font-family="sans-serif" font-size="16" font-weight="900" fill="#a5b4fc" text-anchor="middle">التحديـات الخاصـة والمفاجـآت</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_anime" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#be185d"/>
+      <stop offset="50%" stop-color="#701a75"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bg_anime)"/>
+  <!-- Japanese Sun motif -->
+  <circle cx="200" cy="95" r="55" fill="#f43f5e" opacity="0.35"/>
+  <!-- Katana silhouette -->
+  <path d="M120 150 L280 40" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+  <path d="M115 155 L135 140" stroke="#facc15" stroke-width="6"/>
+  <circle cx="138" cy="138" r="7" fill="#eab308"/>
+  <!-- Energy slashes / petals -->
+  <path d="M150 70 Q170 50 200 65 Q180 85 150 70 Z" fill="#f472b6" opacity="0.8"/>
+  <path d="M230 110 Q260 100 270 125 Q245 130 230 110 Z" fill="#f472b6" opacity="0.8"/>
+  <rect x="0" y="175" width="400" height="45" fill="#020617" opacity="0.75"/>
+  <text x="200" y="204" font-family="sans-serif" font-size="16" font-weight="900" fill="#f472b6" text-anchor="middle">عـالـم الأنـمـي والمانجـا</text>
+</svg>

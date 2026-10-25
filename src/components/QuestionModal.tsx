@@ -9,13 +9,16 @@ import {
   Sparkles,
   Flame,
 } from 'lucide-react';
-import { Question, Team, Category } from '../types/game';
+import { Question, Team, Category } from '../types/game'
 import { soundManager } from '../utils/audio';
 import { AudioPlayerWidget } from './AudioPlayerWidget';
+import { getCorrectQuestionPoints, getStealQuestionPoints } from '../utils/scoring';
+import { getQuestionPresentation } from '../utils/questionPresentation';
 
 interface QuestionModalProps {
   question: Question;
   category: Category;
+  displayCategoryName?: string;
   currentTeam: Team;
   allTeams: Team[];
   isDoubleActive: boolean;
@@ -31,6 +34,7 @@ interface QuestionModalProps {
 export const QuestionModal: React.FC<QuestionModalProps> = ({
   question,
   category,
+  displayCategoryName,
   currentTeam,
   allTeams,
   isDoubleActive,
@@ -49,33 +53,39 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
 
   const contentContainerRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
+  const previousTimeLeftRef = useRef(timeLeft);
 
   const effectivePoints = isDoubleActive ? question.points * 2 : question.points;
-  const isAudio = category.id === 'iraqi_songs' || category.id === 'husseini_latmiyat' || !!question.audioClipType;
+  const correctPoints = getCorrectQuestionPoints(question.points, isDoubleActive);
+  const stealPoints = getStealQuestionPoints(question.points);
+  const isAudio = !!question.audioClipType;
+  const { questionText, answerText, explanationText } = getQuestionPresentation(question);
 
   // Countdown Timer
   useEffect(() => {
-    if (!isTimerRunning || timeLeft <= 0 || isAnswerRevealed) return;
+    if (!isTimerRunning || isAnswerRevealed) return;
 
     const interval = setInterval(() => {
-      setTimeLeft(prev => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setIsTimerRunning(false);
-          soundManager.playWrong();
-          return 0;
-        }
-        if (prev <= 6) {
-          soundManager.playHurry();
-        } else if (prev % 5 === 0) {
-          soundManager.playTimerTick();
-        }
-        return prev - 1;
-      });
+      setTimeLeft(previous => Math.max(0, previous - 1));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isTimerRunning, timeLeft, isAnswerRevealed]);
+  }, [isTimerRunning, isAnswerRevealed]);
+
+  useEffect(() => {
+    const previousTimeLeft = previousTimeLeftRef.current;
+    previousTimeLeftRef.current = timeLeft;
+    if (!isTimerRunning || isAnswerRevealed || previousTimeLeft === timeLeft) return;
+
+    if (timeLeft === 0) {
+      setIsTimerRunning(false);
+      soundManager.playTimeout();
+    } else if (timeLeft <= 6) {
+      soundManager.playHurry();
+    } else if (timeLeft % 5 === 0) {
+      soundManager.playTimerTick();
+    }
+  }, [timeLeft, isTimerRunning, isAnswerRevealed]);
 
   // Auto-scroll down when answer is revealed so the answer is immediately visible
   useEffect(() => {
@@ -100,7 +110,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
   const handleCorrect = () => {
     soundManager.playCorrect();
     soundManager.stopMelody();
-    onCorrect(currentTeam.id, effectivePoints);
+    onCorrect(currentTeam.id, correctPoints);
   };
 
   const handleWrong = () => {
@@ -116,25 +126,25 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
   const handleStealConfirm = (stealingTeamId: string) => {
     soundManager.playSteal();
     soundManager.stopMelody();
-    onSteal(stealingTeamId, question.points);
+    onSteal(stealingTeamId, stealPoints);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md">
-      <div className="relative w-full max-w-2xl max-h-[92vh] flex flex-col bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md">
+      <div className="modal-panel relative w-full max-w-2xl flex flex-col bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl shadow-black/80 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         
         {/* Top Header Banner (Shrink-0) */}
         <div className={`shrink-0 p-3 sm:p-4 bg-gradient-to-r ${category.gradient} border-b border-white/10 text-white flex items-center justify-between`}>
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-inner">
               <Sparkles className="w-4 h-4 text-amber-300" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] sm:text-xs font-black tracking-wider uppercase text-amber-300 bg-amber-400/20 px-2 py-0.5 rounded-full border border-amber-300/30">
-                  {category.name}
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <span className="break-words text-[11px] sm:text-xs font-black tracking-wider uppercase text-amber-300 bg-amber-400/20 px-2 py-0.5 rounded-full border border-amber-300/30">
+                  {displayCategoryName || category.name}
                 </span>
-                <span className="text-[11px] sm:text-xs text-white/80 font-medium truncate max-w-[150px] sm:max-w-xs">
+                <span className="break-words text-[11px] sm:text-xs text-white/80 font-medium">
                   {question.subtopic}
                 </span>
               </div>
@@ -143,7 +153,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                 {isDoubleActive && (
                   <span className="text-[10px] sm:text-xs bg-rose-500 text-white px-2 py-0.5 rounded-full font-black animate-pulse flex items-center gap-1">
                     <Flame className="w-3 h-3" />
-                    دبل: {effectivePoints}
+                    {`دبل: ${effectivePoints}`}
                   </span>
                 )}
               </h3>
@@ -190,14 +200,16 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
         {/* Scrollable Modal Content Body (Flex-1 overflow-y-auto) */}
         <div
           ref={contentContainerRef}
-          className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3.5 overscroll-contain"
+          className="min-h-0 flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3.5 overscroll-contain"
         >
           {/* Audio Player if Audio Category - collapses to mini player once answer is revealed */}
           {isAudio && (
             <AudioPlayerWidget
-              type={category.id === 'husseini_latmiyat' ? 'latmiya' : 'song'}
+              key={question.id}
+              type={question.audioClipType === 'latmiya' ? 'latmiya' : 'song'}
               questionId={question.id}
               youtubeId={question.youtubeId}
+              soundcloudUrl={question.soundcloudUrl}
               audioStartTime={question.audioStartTime}
               audioDuration={question.audioDuration}
               customAudioUrl={question.customAudioUrl}
@@ -208,18 +220,30 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
             />
           )}
 
+          {question.attachments?.map(attachment => (
+            <div key={attachment.path} className="overflow-hidden rounded-2xl border border-slate-700 bg-slate-950/70 p-2">
+              {attachment.contentType.startsWith('image/') ? (
+                <img src={attachment.url} alt={attachment.name} className="mx-auto max-h-72 rounded-xl object-contain" />
+              ) : attachment.contentType.startsWith('video/') ? (
+                <video src={attachment.url} controls preload="metadata" className="max-h-72 w-full rounded-xl" />
+              ) : (
+                <audio src={attachment.url} controls preload="metadata" className="w-full" />
+              )}
+            </div>
+          ))}
+
           {/* Question Text Formulation (صيغة السؤال المباشرة) */}
           <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-inner">
             <div className="flex items-start gap-2.5">
               <span className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0 font-black text-xs">
                 ؟
               </span>
-              <div className="space-y-0.5">
+              <div className="min-w-0 space-y-0.5">
                 <span className="text-[11px] font-bold text-amber-400/90 tracking-wide">
                   نص السؤال والمطلوب:
                 </span>
-                <p className="text-sm sm:text-base font-black text-white leading-relaxed select-text">
-                  {question.question}
+                <p className="break-words text-sm sm:text-base font-black text-white leading-relaxed select-text">
+                  {questionText || question.question}
                 </p>
               </div>
             </div>
@@ -236,20 +260,20 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="min-w-0 space-y-0.5">
                     <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
                       الإجابة الصحيحة المعتمدة:
                     </span>
-                    <p className="text-sm sm:text-base font-black text-white leading-snug">
-                      {question.answer}
+                    <p className="break-words text-sm sm:text-base font-black text-white leading-snug">
+                      {answerText || question.answer}
                     </p>
                   </div>
                 </div>
 
-                {question.explanation && (
-                  <div className="mt-2.5 pt-2 border-t border-emerald-500/20 text-xs text-slate-300 leading-relaxed">
-                    <span className="font-bold text-emerald-300">معلومة توثيقية: </span>
-                    <span>{question.explanation}</span>
+                {explanationText && (
+                  <div className="mt-2.5 break-words pt-2 border-t border-emerald-500/20 text-xs text-slate-300 leading-relaxed">
+                    <span className="font-bold text-emerald-300">شرح الإجابة: </span>
+                    <span>{explanationText}</span>
                   </div>
                 )}
               </div>
@@ -290,7 +314,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                           <span className="text-xs sm:text-sm">{rival.name}</span>
                         </div>
                         <span className="text-xs bg-black/40 px-2 py-0.5 rounded-md text-amber-300">
-                          <span className="font-mono tabular-nums font-black">+{question.points}</span> نقطة
+                          <span className="font-mono tabular-nums font-black">+{stealPoints}</span> نقطة
                         </span>
                       </button>
                     ))}
@@ -310,7 +334,7 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
                   className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black text-xs sm:text-sm active:scale-95 transition shadow-lg shadow-emerald-950/50 border border-emerald-400/40 cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>إجابة صحيحة (+{effectivePoints})</span>
+                  <span>إجابة صحيحة (+{correctPoints})</span>
                 </button>
 
                 <button
@@ -341,13 +365,15 @@ export const QuestionModal: React.FC<QuestionModalProps> = ({
             )
           ) : (
             /* Reveal Answer Button */
-            <button
-              onClick={handleRevealAnswer}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-950/60 border border-amber-300/60 active:scale-[0.98] transition cursor-pointer"
-            >
-              <Eye className="w-5 h-5" />
-              <span>إظهار الإجابة والحل الصحيح</span>
-            </button>
+            <div className="grid grid-cols-1 gap-2">
+              <button
+                onClick={handleRevealAnswer}
+                className="flex items-center justify-center gap-2 px-3 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-950/60 border border-amber-300/60 active:scale-[0.98] transition cursor-pointer"
+              >
+                <Eye className="h-5 w-5 shrink-0" />
+                <span>إظهار الإجابة والحل الصحيح</span>
+              </button>
+            </div>
           )}
         </div>
       </div>

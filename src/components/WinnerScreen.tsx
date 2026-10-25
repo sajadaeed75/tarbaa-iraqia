@@ -9,7 +9,7 @@ import {
   Medal,
   Flame,
 } from 'lucide-react';
-import { ActiveMatch, Team } from '../types/game';
+import { ActiveMatch, Team } from '../types/game'
 import { soundManager } from '../utils/audio';
 
 interface WinnerScreenProps {
@@ -33,7 +33,7 @@ export const WinnerScreen: React.FC<WinnerScreenProps> = ({
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto select-none">
+    <div className="app-screen winner-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center overflow-y-auto select-none">
       <div className="w-full max-w-xl mx-auto bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/80 text-center space-y-6 relative overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-300">
         
         {/* Glow effect */}

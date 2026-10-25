@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_sci" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0e7490"/>
+      <stop offset="50%" stop-color="#155e75"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bg_sci)"/>
+  <!-- Atom orbits -->
+  <g transform="translate(200, 95)">
+    <ellipse cx="0" cy="0" rx="65" ry="24" stroke="#22d3ee" stroke-width="2.5" fill="none" opacity="0.7" transform="rotate(30)"/>
+    <ellipse cx="0" cy="0" rx="65" ry="24" stroke="#22d3ee" stroke-width="2.5" fill="none" opacity="0.7" transform="rotate(-30)"/>
+    <ellipse cx="0" cy="0" rx="65" ry="24" stroke="#22d3ee" stroke-width="2.5" fill="none" opacity="0.7" transform="rotate(90)"/>
+    <circle cx="0" cy="0" r="14" fill="#38bdf8"/>
+    <circle cx="45" cy="-22" r="5" fill="#fde047"/>
+    <circle cx="-45" cy="22" r="5" fill="#fde047"/>
+    <circle cx="0" cy="65" r="5" fill="#fde047"/>
+  </g>
+  <rect x="0" y="175" width="400" height="45" fill="#020617" opacity="0.75"/>
+  <text x="200" y="204" font-family="sans-serif" font-size="16" font-weight="900" fill="#67e8f9" text-anchor="middle">العلـوم والطبيعـة والفلك</text>
+</svg>

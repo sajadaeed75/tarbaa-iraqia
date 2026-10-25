@@ -2,22 +2,22 @@ node_modules/
 build/
 dist/
 coverage/
+.firebase/
+.firebaserc
 .DS_Store
 *.log
 .env*
 !.env.example
-
-# Temporary files
 .aistudio/artifacts/brain/**/.tempmediaStorage/
-scripts/__pycache__/
 public/assets/aistudio/*.zip
-
-# Android build output and local settings
-android/.gradle/
+functions/.env*
+!.env.example
+*-service-account*.json
+*firebase-adminsdk*.json
+service-account*.json
+*.pem
 android/local.properties
-android/app/build/
-android/build/
-
-# Signing keys
+google-services.json
+**/google-services.json
 *.jks
 *.keystore

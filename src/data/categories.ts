@@ -1,9 +1,10 @@
-import { Category } from '../types/game';
-
+import { Category } from '../types/game'
 export const INITIAL_CATEGORIES: Category[] = [
   {
     id: 'iraq',
-    name: 'العراق والعراقيات',
+    imageUrl: '/categories/iraq.svg',
+    name: 'العراق',
+    accessType: 'private',
     iconName: 'Landmark',
     color: '#0284c7',
     gradient: 'from-sky-600 to-cyan-900',
@@ -19,7 +20,9 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'shia',
+    imageUrl: '/categories/shia.svg',
     name: 'الشيعة وأهل البيت',
+    accessType: 'private',
     iconName: 'Scroll',
     color: '#059669',
     gradient: 'from-emerald-700 via-teal-800 to-slate-950',
@@ -35,53 +38,26 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'football',
-    name: 'كرة القدم',
+    imageUrl: '/categories/football.svg',
+    name: 'كرة قدم عالمية',
+    accessType: 'general',
     iconName: 'Trophy',
     color: '#16a34a',
     gradient: 'from-green-600 to-emerald-900',
-    description: 'المنتخب العراقي، الدوري العراقي، دوري أبطال أوروبا، كأس العالم، وكبار الأندية العالمية واللاعبين.',
+    description: 'كرة القدم في جميع أنحاء العالم: الأندية والمنتخبات، دوري أبطال أوروبا، كأس العالم، أساطير اللعبة، المدربون، الأرقام القياسية، والكرة النسائية والعربية والعراقية.',
     subtopics: [
-      'المنتخب العراقي والبطولات القارية',
-      'الدوري العراقي الممتاز والأندية المحلية',
-      'دوري أبطال أوروبا والبطولات القارية',
-      'كأس العالم والأرقام القياسية التاريخية',
-      'أساطير ونجوم الكرة عبر العصور',
-      'الدوريات الكبرى: الإسباني، الإنجليزي، الإيطالي'
+      'كأس العالم والبطولات الدولية للمنتخبات',
+      'دوري أبطال أوروبا والبطولات القارية للأندية',
+      'الدوريات العالمية الكبرى (الإنجليزي، الإسباني، الإيطالي، وغيرها)',
+      'أساطير ونجوم كرة القدم والجوائز الفردية',
+      'المدربون والتكتيك والأرقام القياسية والانتقالات',
+      'كرة القدم النسائية وبطولاتها العالمية',
+      'المنتخبات واللاعبون والأندية العربية والعراقية عالمياً'
     ]
   },
   {
-    id: 'iraqi_songs',
-    name: 'أغاني عراقية (صوتي 🎵)',
-    iconName: 'Music',
-    color: '#c026d3',
-    gradient: 'from-fuchsia-600 via-purple-700 to-indigo-950',
-    description: 'تحدي استماع صوتي: استمع لمقطع من أشهر الأغاني والمقامات العراقية واحزر اسم الأغنية أو اسم المطرب!',
-    subtopics: [
-      'رواد المقام والأغنية البغدادية الأصيلة',
-      'جيل السبعينات والثمانينات الذهبي',
-      'أغاني التسعينات وشباب الزمن الجميل',
-      'روائع كاظم الساهر ونجوم الأغنية الحديثة',
-      'الجوبي والمواويل والفلكلور الشعبي'
-    ],
-    isAudioCategory: true
-  },
-  {
-    id: 'husseini_latmiyat',
-    name: 'قصائد حسينية (صوتي 🖤)',
-    iconName: 'Volume2',
-    color: '#0f766e',
-    gradient: 'from-teal-800 via-emerald-900 to-slate-950',
-    description: 'تحدي استماع صوتي: استمع لمقطع من روائع اللطميات والقصائد الحسينية الخالدة واحزر اسم القصيدة أو الرادود!',
-    subtopics: [
-      'روائع الرادود باسم الكربلائي الخالدة',
-      'الرواديد القدامى وتراث المنبر العراقي',
-      'قصائد النزلة والشور واللطميات الحماسية',
-      'شعراء المنبر وأشهر أبيات الرثاء الحسيني'
-    ],
-    isAudioCategory: true
-  },
-  {
     id: 'sports',
+    imageUrl: '/categories/sports.svg',
     name: 'الرياضة العامة',
     iconName: 'Activity',
     color: '#ea580c',
@@ -97,6 +73,7 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'gaming_tech',
+    imageUrl: '/categories/gaming_tech.svg',
     name: 'الألعاب والتقنية',
     iconName: 'Gamepad2',
     color: '#7c3aed',
@@ -113,22 +90,43 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'movies_anime',
-    name: 'الأفلام والأنمي',
+    imageUrl: '/categories/movies_anime.svg',
+    name: 'الأفلام والمسلسلات العالمية',
+    accessType: 'general',
     iconName: 'Clapperboard',
     color: '#db2777',
     gradient: 'from-pink-600 to-rose-900',
-    description: 'سينما هوليوود، مسلسلات الدراما العالمية، الأنمي الياباني الشهير، والمخرجين والأوسكار.',
+    description: 'السينما والمسلسلات العالمية وممثلوها ومخرجوها وشخصياتها وأحداثها وجوائزها.',
     subtopics: [
-      'أفلام هوليوود الكلاسيكية والحديثة وجوائز الأوسكار',
-      'مسلسلات الدراما العالمية الشهيرة',
-      'عالم الأنمي الكلاسيكي والحديث (ون بيس، ناروتو، هجوم العمالقة)',
-      'أفلام ومسلسلات الخيال العلمي والفانتازيا والأبطال الخارقين',
-      'أشهر المخرجين والممثلين والموسيقى التصويرية'
+      'الأفلام العالمية الكلاسيكية والحديثة والجوائز',
+      'المسلسلات العالمية والشخصيات والأحداث',
+      'الممثلون والمخرجون وكتّاب السيناريو',
+      'أفلام ومسلسلات الخيال العلمي والفانتازيا',
+      'تاريخ السينما وتقنيات الإنتاج'
+    ]
+  },
+  {
+    id: 'anime',
+    imageUrl: '/categories/anime.svg',
+    name: 'الأنمي',
+    accessType: 'general',
+    iconName: 'Sparkles',
+    color: '#ec4899',
+    gradient: 'from-pink-600 to-fuchsia-950',
+    description: 'أعمال الأنمي وشخصياتها ومؤلفوها واستوديوهاتها وأحداثها.',
+    subtopics: [
+      'أعمال الأنمي الكلاسيكية والحديثة',
+      'الشخصيات والعوالم والأحداث',
+      'المؤلفون والمانغا المقتبسة',
+      'استوديوهات الإنتاج والمخرجون',
+      'الأفلام والمسلسلات اليابانية المتحركة'
     ]
   },
   {
     id: 'science_nature',
+    imageUrl: '/categories/science_nature.svg',
     name: 'العلوم والطبيعة',
+    accessType: 'private',
     iconName: 'Atom',
     color: '#059669',
     gradient: 'from-emerald-600 to-teal-900',
@@ -144,11 +142,13 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'geography',
-    name: 'الجغرافية والعالم',
+    imageUrl: '/categories/geography.svg',
+    name: 'الجغرافيا',
+    accessType: 'general',
     iconName: 'Globe',
     color: '#2563eb',
     gradient: 'from-blue-600 to-indigo-950',
-    description: 'عواصم الدول، الأعلام، القارات، البحار والمحيطات، الجبال، والمضائق والممرات الحيوية.',
+    description: 'الدول والعواصم والقارات والأنهار والجبال والمناخ والمعالم الجغرافية.',
     subtopics: [
       'عواصم دول العالم وأعلامها وعملاتها',
       'القارات والدول والمساحات والحدود الجغرافية',
@@ -160,23 +160,26 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'history',
-    name: 'التاريخ والحضارات',
+    imageUrl: '/categories/history.svg',
+    name: 'تاريخ العالم',
+    accessType: 'general',
     iconName: 'Scroll',
     color: '#d97706',
     gradient: 'from-amber-700 to-yellow-950',
-    description: 'الحضارات القديمة، التاريخ الإسلامي والفتوحات، العصور الوسطى، والحروب العالمية وشخصيات التاريخ.',
+    description: 'تاريخ البشرية من عصور ما قبل التاريخ والحضارات الأولى إلى التاريخ المعاصر.',
     subtopics: [
-      'الحضارات القديمة (مصر، روما، اليونان، بلاد فارس)',
-      'التاريخ الإسلامي والخلافة والدول الكبرى',
-      'الحرب العالمية الأولى والثانية والنزاعات الكبرى',
-      'شخصيات تاريخية وقادة وعلماء غيّروا مجرى التاريخ',
-      'المعارك والفتوحات والاتفاقيات التاريخية الفاصلة',
-      'عصر النهضة والثورات والاكتشافات الجغرافية'
+      'عصور ما قبل التاريخ والحضارات الأولى',
+      'حضارات بلاد الرافدين ومصر واليونان وروما',
+      'الحضارات الآسيوية والإسلامية والعصور الوسطى',
+      'الثورات والحروب والشخصيات العالمية',
+      'التاريخ الحديث والمعاصر حتى القرن الحادي والعشرين'
     ]
   },
   {
     id: 'culture',
+    imageUrl: '/categories/culture.svg',
     name: 'المعلومات والثقافة',
+    accessType: 'private',
     iconName: 'BookOpen',
     color: '#9333ea',
     gradient: 'from-purple-700 to-violet-950',
@@ -192,7 +195,9 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'language',
+    imageUrl: '/categories/language.svg',
     name: 'اللغة والأدب',
+    accessType: 'private',
     iconName: 'Languages',
     color: '#0891b2',
     gradient: 'from-cyan-600 to-blue-900',
@@ -208,6 +213,7 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'food',
+    imageUrl: '/categories/food.svg',
     name: 'الأكل والمطبخ',
     iconName: 'UtensilsCrossed',
     color: '#dc2626',
@@ -224,23 +230,26 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'music',
+    imageUrl: '/categories/music.svg',
     name: 'الموسيقى والفن',
+    accessType: 'general',
     iconName: 'Music',
     color: '#a855f7',
     gradient: 'from-violet-600 to-purple-950',
-    description: 'المقامات العراقية، الآلات الموسيقية، كبار المطربين والملحنين العرب، والفنون التشكيلية.',
+    description: 'الموسيقى والفنانون والأغاني والآلات والفنون التشكيلية والمدارس والأعمال المشهورة.',
     subtopics: [
-      'المقامات العراقية والموشحات والأنغام الشرقية',
-      'الآلات الموسيقية الوترية والإيقاعية والنفخية',
-      'عمالقة الطرب العربي والغناء الأصيل',
-      'الملحنون والرواد وصنّاع الألحان الخالدة',
-      'الفنون التشكيلية والرسم والنحت والمعارض الشهيرة',
-      'التراث الفني العراقي والمسرح والسينما'
+      'الموسيقى والمقامات والأنماط حول العالم',
+      'الآلات الوترية والإيقاعية والنفخية',
+      'الفنانون والمطربون والملحنون والأغاني',
+      'الفنون التشكيلية والرسم والنحت',
+      'المدارس الفنية والأعمال المشهورة'
     ]
   },
   {
     id: 'nostalgia',
+    imageUrl: '/categories/nostalgia.svg',
     name: 'الذكريات والماضي',
+    accessType: 'private',
     iconName: 'Sparkles',
     color: '#ca8a04',
     gradient: 'from-amber-600 to-stone-900',
@@ -256,22 +265,24 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'daily_cars',
+    imageUrl: '/categories/daily_cars.svg',
     name: 'الحياة والسيارات',
+    accessType: 'general',
     iconName: 'Car',
     color: '#475569',
     gradient: 'from-slate-600 to-slate-900',
-    description: 'سيارات الشارع العراقي، مصطلحات الفيترية والميكانيك، القيادة، وعالم المحركات والسرعة.',
+    description: 'الحياة اليومية والمعرفة العامة والعلوم البسيطة، إلى جانب السيارات وشركاتها وتقنياتها وتاريخها.',
     subtopics: [
-      'أشهر السيارات في الشارع العراقي وألقابها الشعبية',
-      'مصطلحات الفيترية والميكانيك وقطع الغيار',
-      'المحركات وناقل الحركة وأنظمة الدفع والوقود',
-      'الشركات المصنعة للسيارات وتاريخها وشعاراتها',
-      'قوانين المرور والسلامة والقيادة على الطرق السريعة',
-      'السيارات الرياضية والخارقة وتعديل السيارات'
+      'معلومات الحياة اليومية والمعرفة المتنوعة',
+      'مبادئ العلوم البسيطة والتطبيقات اليومية',
+      'شركات السيارات وموديلاتها وتاريخها',
+      'تقنيات السيارات والمحركات وأنظمة القيادة',
+      'السيارات العالمية والابتكارات الحديثة'
     ]
   },
   {
     id: 'riddles',
+    imageUrl: '/categories/riddles.svg',
     name: 'الألغاز والتحديات',
     iconName: 'Brain',
     color: '#0d9488',
@@ -287,7 +298,9 @@ export const INITIAL_CATEGORIES: Category[] = [
   },
   {
     id: 'special',
+    imageUrl: '/categories/special.svg',
     name: 'التحديات الخاصة',
+    accessType: 'private',
     iconName: 'Flame',
     color: '#e11d48',
     gradient: 'from-rose-600 to-red-950',
@@ -299,5 +312,15 @@ export const INITIAL_CATEGORIES: Category[] = [
       'أسئلة كسر التعادل الفاصلة',
       'التحدي الأسطوري الكبير لخبراء المعرفة'
     ]
+  },
+  {
+    id: 'kullshi_kallash',
+    imageUrl: '/categories/kullshi_kallash.svg',
+    name: 'كلشي وكلاشي',
+    iconName: 'Sparkles',
+    color: '#d97706',
+    gradient: 'from-amber-500 via-orange-700 to-rose-950',
+    description: 'سؤال عشوائي من الفئات الأصلية الثماني عشرة، مع الحفاظ على مصدر السؤال ونقاطه.',
+    subtopics: ['أسئلة متنوعة من الفئات الأصلية']
   }
 ];

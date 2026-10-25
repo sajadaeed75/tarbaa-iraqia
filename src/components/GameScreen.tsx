@@ -23,14 +23,15 @@ import {
   Brain,
   Check,
 } from 'lucide-react';
-import { ActiveMatch, Category, Question } from '../types/game';
+import { ActiveMatch, Category, PointValue, Question } from '../types/game'
 import { soundManager } from '../utils/audio';
+import { QUESTION_POINT_VALUES } from '../utils/questionDifficulty';
 
 interface GameScreenProps {
   match: ActiveMatch;
   categories: Category[];
   allQuestions: Question[];
-  onSelectQuestion: (categoryId: string, points: number) => void;
+  onSelectQuestion: (categoryId: string, points: PointValue) => void;
   onToggleDouble: () => void;
   onFinishMatch: () => void;
   onOpenRules: () => void;
@@ -78,11 +79,11 @@ export const GameScreen: React.FC<GameScreenProps> = ({
     .filter((c): c is Category => !!c);
 
   const currentTeam = match.teams[match.currentTeamIndex] || match.teams[0];
-  const pointValues = [200, 400, 600, 800, 1000];
+  const pointValues = QUESTION_POINT_VALUES;
 
   const isQuestionPlayed = (categoryId: string, points: number) => {
     return match.playedQuestions.some(
-      pq => pq.categoryId === categoryId && pq.points === points
+      pq => (pq.categoryId || pq.sourceCategoryId) === categoryId && pq.points === points
     );
   };
 
@@ -90,13 +91,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
   const totalSlots = selectedCategories.length * pointValues.length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden select-none">
+    <div className="app-screen app-safe-area game-screen flex flex-col bg-slate-950 text-slate-100 overflow-x-hidden select-none">
       
       {/* Top Header Navigation */}
-      <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6 py-2.5">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+      <header className="game-header sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-6">
+        <div className="game-header-inner mx-auto flex items-center justify-between gap-2 sm:gap-4">
           
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="game-header-brand flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => {
                 soundManager.playClick();
@@ -112,7 +113,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
             {/* Logo with Iraqi Istikan tea */}
             <div className="flex items-center gap-2">
               <img
-                src="/icon.svg"
+                src="/pwa-512x512.png"
                 alt="استكان شاي"
                 className="w-7 h-7 object-contain drop-shadow"
               />
@@ -121,9 +122,10 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           </div>
 
           {/* Progress & Quick Stats */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="game-header-actions flex items-center gap-2 sm:gap-3">
             <span className="text-[11px] sm:text-xs font-bold bg-slate-950/80 px-2.5 py-1 rounded-lg border border-slate-800 text-slate-300">
-              تمت الإجابة: <strong className="text-amber-400 font-mono tabular-nums">{playedCount}</strong> / <span className="font-mono tabular-nums">{totalSlots}</span>
+              <span className="game-progress-label">تمت الإجابة: </span>
+              <strong className="text-amber-400 font-mono tabular-nums">{playedCount}</strong> / <span className="font-mono tabular-nums">{totalSlots}</span>
             </span>
 
             <button
@@ -154,28 +156,29 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                 soundManager.playVictory();
                 onFinishMatch();
               }}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 text-xs font-black shadow-md border border-amber-400/40 active:scale-95 transition"
+              aria-label="إنهاء المسابقة"
+              className="game-finish-match flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-slate-950 text-xs font-black shadow-md border border-amber-400/40 active:scale-95 transition"
             >
               <Trophy className="w-3.5 h-3.5" />
-              <span>إنهاء المسابقة</span>
+              <span className="game-finish-label">إنهاء المسابقة</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Rotation Advisory Banner for Mobile Portrait */}
-      <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/20 to-amber-500/10 border-b border-amber-500/20 px-3 py-1.5 text-center text-[11px] text-amber-300 sm:hidden flex items-center justify-center gap-1.5 font-bold">
+      <div className="game-rotation-advisory bg-gradient-to-r from-amber-500/10 via-amber-500/20 to-amber-500/10 border-b border-amber-500/20 px-3 py-1.5 text-center text-[11px] text-amber-300 sm:hidden items-center justify-center gap-1.5 font-bold">
         <Smartphone className="w-3.5 h-3.5 animate-bounce text-amber-400" />
         <span>تدوير شاشة الموبايل بالعرض 🔄 يعطيك تجربة مسابقة مثالية وكاملة</span>
       </div>
 
       {/* Teams Scores & Active Turn Bar */}
-      <div className="bg-slate-900/70 border-b border-slate-800/80 px-3 sm:px-6 py-2.5">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="game-score-strip bg-slate-900/70 border-b border-slate-800/80 px-3 sm:px-6">
+        <div className="game-score-inner max-w-7xl mx-auto flex items-center justify-between">
           
           {/* Turn Indicator with Double Option */}
-          <div className="flex items-center gap-2.5 w-full md:w-auto justify-between md:justify-start">
-            <div className="flex items-center gap-2">
+          <div className="game-turn-controls flex items-center gap-2.5">
+            <div className="game-turn-status items-center gap-2">
               <span className="text-xs font-bold text-slate-400">دور الفريق:</span>
               <div
                 className="px-3.5 py-1 rounded-xl text-white font-black text-xs sm:text-sm shadow-md flex items-center gap-2 animate-pulse"
@@ -191,7 +194,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                   soundManager.playDouble();
                   onToggleDouble();
                 }}
-                className={`flex items-center gap-1.5 px-3 py-1 rounded-xl font-black text-xs transition border active:scale-95 ${
+                className={`game-double-toggle flex items-center gap-1.5 rounded-xl font-black text-xs transition border active:scale-95 ${
                   match.isDoubleActive
                     ? 'bg-rose-600 text-white border-rose-400 shadow-md shadow-rose-950/60 animate-bounce'
                     : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
@@ -205,13 +208,13 @@ export const GameScreen: React.FC<GameScreenProps> = ({
           </div>
 
           {/* Teams Scoreboard Chips */}
-          <div className="flex flex-wrap items-center justify-center gap-2 w-full md:w-auto">
+          <div className="game-score-team-list flex flex-wrap items-center justify-center">
             {match.teams.map((t, idx) => {
               const isCurrent = idx === match.currentTeamIndex;
               return (
                 <div
                   key={t.id}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all ${
+                  className={`game-score-chip flex items-center gap-2 rounded-xl border transition-all ${
                     isCurrent
                       ? 'bg-slate-800/90 border-amber-400 ring-2 ring-amber-400/50 shadow-md scale-105'
                       : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 opacity-90'
@@ -248,28 +251,28 @@ export const GameScreen: React.FC<GameScreenProps> = ({
       </div>
 
       {/* Main Board Container: RENDERED STRICTLY COLUMN-BY-COLUMN TO PREVENT ANY OVERLAP OR CROSS-POLLINATION */}
-      <main className="flex-1 p-2 sm:p-5 max-w-7xl mx-auto w-full flex flex-col justify-start">
-        <div className="w-full overflow-x-auto pb-6 scrollbar-thin scrollbar-thumb-slate-700">
-          <div className="flex gap-2.5 sm:gap-3.5 min-w-[750px] sm:min-w-full justify-between">
+      <main className="game-board-main flex-1 max-w-7xl mx-auto w-full flex flex-col justify-start">
+        <div className="game-board-scroll w-full">
+          <div className="game-category-grid">
             
             {/* Each category is an isolated vertical column containing its header and its exact 5 question cards */}
             {selectedCategories.map(cat => (
               <div
                 key={cat.id}
-                className="flex flex-col gap-2 sm:gap-2.5 flex-1 min-w-[120px] max-w-full"
+                className="game-category-column"
               >
                 {/* Category Header Card */}
                 <div
-                  className={`p-2.5 sm:p-3.5 rounded-2xl bg-gradient-to-b ${cat.gradient} border border-white/10 shadow-md text-center flex flex-col items-center justify-center min-h-[75px] sm:min-h-[90px]`}
+                  className={`game-category-header rounded-2xl bg-gradient-to-b ${cat.gradient} border border-white/10 shadow-md text-center flex flex-col items-center justify-center`}
                 >
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center mb-1 text-white shadow-inner">
+                  <div className="game-category-header-icon rounded-xl bg-white/15 backdrop-blur-md border border-white/20 items-center justify-center text-white shadow-inner">
                     {getCategoryIcon(cat.iconName, 'w-4 h-4 text-amber-300')}
                   </div>
-                  <h4 className="text-xs sm:text-sm font-black text-white leading-tight line-clamp-2">
+                  <h4 className="game-category-name font-black text-white">
                     {cat.name}
                   </h4>
                   {cat.isAudioCategory && (
-                    <span className="text-[9px] font-bold text-amber-300/90 mt-0.5 bg-black/30 px-1.5 py-0.2 rounded-full">
+                    <span className="game-category-audio-badge game-question-label font-bold text-amber-300/90 mt-0.5 bg-black/30 px-1.5 py-0.2 rounded-full">
                       تحدي صوتي
                     </span>
                   )}
@@ -287,7 +290,7 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                         soundManager.playSelect();
                         onSelectQuestion(cat.id, points);
                       }}
-                      className={`h-16 sm:h-20 rounded-2xl font-black text-lg sm:text-2xl transition-all duration-200 flex flex-col items-center justify-center relative overflow-hidden group ${
+                      className={`game-question-cell rounded-2xl font-black transition-all duration-200 flex flex-col items-center justify-center relative overflow-hidden group ${
                         played
                           ? 'bg-slate-950/40 text-slate-700 border border-slate-900 cursor-not-allowed opacity-40'
                           : 'bg-slate-900 hover:bg-slate-800 text-amber-400 hover:text-amber-300 border border-slate-800 hover:border-amber-400/60 shadow-md hover:shadow-xl hover:shadow-amber-500/10 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 cursor-pointer'
@@ -296,14 +299,14 @@ export const GameScreen: React.FC<GameScreenProps> = ({
                       {played ? (
                         <div className="flex items-center gap-1 text-slate-700">
                           <Check className="w-3.5 h-3.5 stroke-[3]" />
-                          <span className="text-xs font-bold tracking-wider">تم</span>
+                          <span className="game-question-label font-bold tracking-wider">تم</span>
                         </div>
                       ) : (
                         <>
                           <span className="font-mono tabular-nums tracking-wider drop-shadow-sm">
                             {points}
                           </span>
-                          <span className="text-[10px] font-bold text-slate-400 group-hover:text-amber-300 -mt-0.5">
+                          <span className="game-question-label font-bold text-slate-400 group-hover:text-amber-300 -mt-0.5">
                             نقطة
                           </span>
                         </>

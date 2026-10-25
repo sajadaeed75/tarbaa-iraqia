@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_sports" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c2410c"/>
+      <stop offset="50%" stop-color="#7c2d12"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bg_sports)"/>
+  <!-- Olympic rings silhouette -->
+  <g opacity="0.4" stroke-width="3" fill="none">
+    <circle cx="150" cy="70" r="22" stroke="#38bdf8"/>
+    <circle cx="200" cy="70" r="22" stroke="#f8fafc"/>
+    <circle cx="250" cy="70" r="22" stroke="#ef4444"/>
+    <circle cx="175" cy="90" r="22" stroke="#eab308"/>
+    <circle cx="225" cy="90" r="22" stroke="#22c55e"/>
+  </g>
+  <!-- Flame & Torch -->
+  <path d="M192 155 L208 155 L204 110 L196 110 Z" fill="#94a3b8"/>
+  <path d="M200 65 Q215 90 200 110 Q185 90 200 65 Z" fill="#f97316"/>
+  <path d="M200 75 Q208 92 200 105 Q192 92 200 75 Z" fill="#fde047"/>
+  <rect x="0" y="175" width="400" height="45" fill="#020617" opacity="0.75"/>
+  <text x="200" y="204" font-family="sans-serif" font-size="16" font-weight="900" fill="#fb923c" text-anchor="middle">الرياضـة العامـة والأولمبيـاد</text>
+</svg>

@@ -1,5 +1,16 @@
-export type DifficultyTier = 'easy' | 'medium' | 'hard';
-export type PointValue = 200 | 400 | 600 | 800 | 1000;
+export type DifficultyTier = 'very_easy' | 'easy' | 'medium' | 'hard' | 'very_hard';
+export type PointValue = 100 | 200 | 400 | 600 | 1000;
+export type UserRole = 'player' | 'private_category_creator' | 'admin' | 'super_admin';
+export type CategoryAccessType = 'general' | 'private' | 'community';
+
+export interface AdminPermissions {
+  canCreateCategories: boolean;
+  canEditCategories: boolean;
+  canDeleteCategories: boolean;
+  canMoveQuestions: boolean;
+  canManageQuestions: boolean;
+  canCreatePrivateCategories: boolean;
+}
 
 export interface Category {
   id: string;
@@ -10,14 +21,43 @@ export interface Category {
   description: string;
   subtopics: string[];
   isAudioCategory?: boolean;
+  accessType?: CategoryAccessType;
+  imageUrl?: string;
+  attachments?: CategoryMedia[];
+  isCustomCategory?: boolean;
+  createdBy?: string;
+  createdByUid?: string;
+  isLocked?: boolean;
+}
+
+export interface CategoryMedia {
+  id: string;
+  name: string;
+  path: string;
+  url: string;
+  contentType: string;
+  size: number;
+}
+
+export interface AppUser {
+  id: string;
+  email: string;
+  displayName: string;
+  photoURL?: string;
+  provider: 'google' | 'facebook' | 'local';
+  role: UserRole;
+  permissions?: AdminPermissions;
+  isEmailVerified: boolean;
+  createdAt: number;
 }
 
 export interface Question {
   id: string;
   categoryId: string;
+  boardCategoryId?: string;
   subtopic: string;
-  points: number; // 200, 400, 600, 800, 1000
-  difficulty: DifficultyTier; // 'easy' (20%), 'medium' (30%), 'hard' (50%)
+  points: PointValue;
+  difficulty: DifficultyTier;
   question: string;
   answer: string;
   explanation?: string;
@@ -28,9 +68,11 @@ export interface Question {
   audioClipType?: 'song' | 'latmiya';
   audioSourceType?: 'youtube' | 'mp3' | 'file';
   youtubeId?: string; // YouTube video ID for IFrame Audio Player
+  soundcloudUrl?: string; // Official SoundCloud track page for its embedded widget player
   audioStartTime?: number; // Start seconds offset
   audioDuration?: number; // 60s max
   customAudioUrl?: string;
+  attachments?: CategoryMedia[];
   audioTitle?: string; // Hidden from player UI until revealed
   audioArtist?: string; // Hidden from player UI until revealed
   audioSnippetName?: string;
@@ -65,6 +107,7 @@ export interface MatchSettings {
 export interface PlayedQuestionRecord {
   questionId: string;
   categoryId: string;
+  sourceCategoryId?: string;
   points: number;
   teamId: string;
   result: 'correct' | 'wrong' | 'stolen' | 'passed';
@@ -84,6 +127,7 @@ export interface ActiveMatch {
   isAnswerRevealed: boolean;
   isDoubleActive: boolean;
   status: 'playing' | 'finished';
+  pointsVersion?: number;
 }
 
 export interface MatchHistoryItem {

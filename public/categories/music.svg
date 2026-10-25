@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_music" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7e22ce"/>
+      <stop offset="50%" stop-color="#581c87"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bg_music)"/>
+  <!-- Musical notes & Oud silhouette -->
+  <path d="M160 145 C140 135 140 100 170 85 C190 75 220 75 235 95 C250 115 240 145 200 150 Z" fill="#9333ea" stroke="#d8b4fe" stroke-width="2"/>
+  <line x1="200" y1="75" x2="200" y2="40" stroke="#d8b4fe" stroke-width="4"/>
+  <circle cx="190" cy="115" r="12" fill="#3b0764"/>
+  <!-- Clef & Floating Notes -->
+  <g fill="#f472b6" opacity="0.9">
+    <ellipse cx="270" cy="70" rx="8" ry="6"/>
+    <line x1="278" y1="70" x2="278" y2="40" stroke="#f472b6" stroke-width="2.5"/>
+    <ellipse cx="295" cy="60" rx="8" ry="6"/>
+    <line x1="303" y1="60" x2="303" y2="30" stroke="#f472b6" stroke-width="2.5"/>
+    <line x1="278" y1="40" x2="303" y2="30" stroke="#f472b6" stroke-width="2.5"/>
+  </g>
+  <rect x="0" y="175" width="400" height="45" fill="#020617" opacity="0.75"/>
+  <text x="200" y="204" font-family="sans-serif" font-size="16" font-weight="900" fill="#e9d5ff" text-anchor="middle">الموسيـقى والفـن والطـرب</text>
+</svg>

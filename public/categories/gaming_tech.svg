@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_tech" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#581c87"/>
+      <stop offset="50%" stop-color="#311042"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bg_tech)"/>
+  <!-- Circuit lines -->
+  <path d="M50 40 L120 40 L150 70 M280 40 L350 40 M70 140 L130 140 L150 115" stroke="#a855f7" stroke-width="2" fill="none" opacity="0.4"/>
+  <circle cx="150" cy="70" r="4" fill="#c084fc"/>
+  <circle cx="280" cy="40" r="4" fill="#c084fc"/>
+  <!-- Gamepad -->
+  <path d="M140 85 C140 70 160 70 200 70 C240 70 260 70 260 85 C265 110 275 135 255 145 C235 155 220 130 200 130 C180 130 165 155 145 145 C125 135 135 110 140 85 Z" fill="#090d16" stroke="#c084fc" stroke-width="3"/>
+  <!-- D-Pad -->
+  <path d="M165 95 L175 95 L175 85 L180 85 L180 95 L190 95 L190 100 L180 100 L180 110 L175 110 L175 100 L165 100 Z" fill="#c084fc"/>
+  <!-- Buttons -->
+  <circle cx="225" cy="92" r="4" fill="#38bdf8"/>
+  <circle cx="235" cy="84" r="4" fill="#ef4444"/>
+  <circle cx="235" cy="100" r="4" fill="#22c55e"/>
+  <circle cx="245" cy="92" r="4" fill="#eab308"/>
+  <rect x="0" y="175" width="400" height="45" fill="#020617" opacity="0.75"/>
+  <text x="200" y="204" font-family="sans-serif" font-size="16" font-weight="900" fill="#c084fc" text-anchor="middle">الألعـاب والتقنيـة والحاسـوب</text>
+</svg>

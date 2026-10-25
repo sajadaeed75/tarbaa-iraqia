@@ -1,0 +1,117 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function accessPath() {
+      return /databases/(default)/documents/adminAccess/$(request.auth.uid);
+    }
+
+    function hasClaim(name) {
+      return verified()
+        && firestore.exists(accessPath())
+        && request.auth.token.get(name, false) == true
+        && firestore.get(accessPath()).data.get(name, false) == true;
+    }
+
+    function categoryPath(categoryId) {
+      return /databases/(default)/documents/categories/$(categoryId);
+    }
+
+    function categoryExists(categoryId) {
+      return firestore.exists(categoryPath(categoryId));
+    }
+
+    function categoryData(categoryId) {
+      return firestore.get(categoryPath(categoryId)).data;
+    }
+
+    function mayReadCategory(categoryId) {
+      return categoryExists(categoryId) && (
+        categoryData(categoryId).get('status', '') == 'published'
+        && categoryData(categoryId).get('accessType', '') in ['general', 'community']
+        || hasClaim('super_admin')
+        || hasClaim('admin')
+        || (
+          verified()
+          &&
+          categoryData(categoryId).get('createdByUid', '') == request.auth.uid
+          && categoryData(categoryId).get('accessType', '') in ['community', 'private']
+        )
+      );
+    }
+
+    function mayWriteCategoryMedia(categoryId, ownerUid, scope) {
+      return verified()
+        && ownerUid == request.auth.uid
+        && categoryExists(categoryId)
+        && (
+          hasClaim('super_admin')
+          || (
+            hasClaim('admin')
+            && (
+              scope == 'category' && hasClaim('canEditCategories')
+              || scope == 'question' && hasClaim('canManageQuestions')
+            )
+          )
+          || (
+            verified()
+            &&
+            categoryData(categoryId).get('createdByUid', '') == request.auth.uid
+            && categoryData(categoryId).get('accessType', '') == 'community'
+          )
+          || (
+            verified()
+            &&
+            hasClaim('private_category_creator')
+            && categoryData(categoryId).get('createdByUid', '') == request.auth.uid
+            && categoryData(categoryId).get('accessType', '') == 'private'
+          )
+        );
+    }
+
+    match /category-media/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.super_admin == true
+          || (
+            request.auth.token.admin == true
+            && (
+              request.auth.token.canCreateCategories == true
+              || request.auth.token.canCreatePrivateCategories == true
+            )
+          )
+        )
+        && request.resource.size < 25 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp|gif)|video/mp4|audio/(mpeg|mp3|wav)'
+        );
+    }
+
+    match /categories/{ownerUid}/{categoryId}/{scope}/{fileName} {
+      allow read: if mayReadCategory(categoryId);
+      allow create, update: if scope in ['category', 'question']
+        && mayWriteCategoryMedia(categoryId, ownerUid, scope)
+        && request.resource.size <= 20 * 1024 * 1024
+        && request.resource.contentType.matches(
+          'image/(jpeg|png|webp)|video/(mp4|webm)|audio/(mpeg|mp3|wav|mp4|x-m4a)'
+        )
+        && request.resource.metadata.ownerUid == ownerUid
+        && request.resource.metadata.categoryId == categoryId
+        && request.resource.metadata.scope == scope;
+      allow delete: if signedIn()
+        && ownerUid == request.auth.uid
+        && resource.metadata.ownerUid == ownerUid
+        && resource.metadata.categoryId == categoryId
+        && resource.metadata.scope == scope;
+    }
+  }
+}

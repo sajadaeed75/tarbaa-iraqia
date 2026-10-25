@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_foot" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14532d"/>
+      <stop offset="60%" stop-color="#052e16"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="220" fill="url(#bg_foot)"/>
+  <!-- Pitch lines -->
+  <circle cx="200" cy="100" r="85" stroke="#22c55e" stroke-width="2" fill="none" opacity="0.25"/>
+  <line x1="50" y1="100" x2="350" y2="100" stroke="#22c55e" stroke-width="2" opacity="0.25"/>
+  <!-- Soccer Ball -->
+  <circle cx="200" cy="95" r="48" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+  <polygon points="200,75 215,85 209,102 191,102 185,85" fill="#0f172a"/>
+  <polygon points="200,55 210,65 190,65" fill="#0f172a"/>
+  <polygon points="238,82 230,96 242,105" fill="#0f172a"/>
+  <polygon points="162,82 170,96 158,105" fill="#0f172a"/>
+  <polygon points="218,128 206,120 224,115" fill="#0f172a"/>
+  <polygon points="182,128 194,120 176,115" fill="#0f172a"/>
+  <!-- Trophy icon shadow -->
+  <path d="M100 130 C100 100 115 80 130 80 M130 80 L130 130 M115 130 L145 130" stroke="#eab308" stroke-width="4" fill="none" opacity="0.8"/>
+  <rect x="0" y="175" width="400" height="45" fill="#020617" opacity="0.75"/>
+  <text x="200" y="204" font-family="sans-serif" font-size="16" font-weight="900" fill="#4ade80" text-anchor="middle">كـرة القـدم العالميـة</text>
+</svg>

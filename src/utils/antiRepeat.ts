@@ -279,7 +279,7 @@ export function getCategoryQuestionStats(
     const isUsed = !!usedRecords[q.id] || usedSignatures.has(sig) || (!!factId && usedFactIds.has(factId));
     if (isUsed) usedCount++;
 
-    if (q.difficulty === 'easy') easyCount++;
+    if (q.difficulty === 'very_easy' || q.difficulty === 'easy') easyCount++;
     else if (q.difficulty === 'medium') mediumCount++;
     else hardCount++;
   });
