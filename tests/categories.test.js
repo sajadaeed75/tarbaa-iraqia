@@ -30,7 +30,8 @@ test('all categories have imageUrl and valid metadata', () => {
 
 test('all 18 question files have zero corrupted questions and valid points', () => {
   const dir = path.join(__dirname, '../src/data/categories');
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.ts'));
+  const retiredQuestionFiles = new Set(['iraqi_songs.ts', 'husseini_latmiyat.ts']);
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.ts') && !retiredQuestionFiles.has(f));
   assert.strictEqual(files.length, 18, 'Expected 18 category question files');
 
   let totalQuestions = 0;

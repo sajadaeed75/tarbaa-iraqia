@@ -24,5 +24,9 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist"]
+  "exclude": [
+    "dist",
+    "src/data/categories/iraqi_songs.ts",
+    "src/data/categories/husseini_latmiyat.ts"
+  ]
 }

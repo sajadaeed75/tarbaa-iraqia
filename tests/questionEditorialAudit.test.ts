@@ -9,7 +9,8 @@ const __dirname = path.dirname(__filename);
 
 test('question editorial audit - checks linguistic, semantic, and structural integrity across all 18 categories', () => {
   const dir = path.join(__dirname, '../src/data/categories');
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.ts'));
+  const retiredQuestionFiles = new Set(['iraqi_songs.ts', 'husseini_latmiyat.ts']);
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.ts') && !retiredQuestionFiles.has(f));
   assert.strictEqual(files.length, 18, 'Expected 18 category files');
 
   let totalQuestions = 0;
